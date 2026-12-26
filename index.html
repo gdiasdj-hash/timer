@@ -6,9 +6,9 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--fundo);display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px}
-#t{--h:clamp(40px,12vw,66px);display:flex;gap:clamp(5px,1.6vw,12px);justify-content:center}
-.u{text-align:center;width:clamp(44px,13.5vw,84px)}
-.n{position:relative;height:var(--h);perspective:300px;font-size:clamp(23px,7vw,44px);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#t{--h:clamp(34px,10vw,58px);display:flex;gap:clamp(4px,1.4vw,11px);justify-content:center}
+.u{text-align:center;width:clamp(38px,11.6vw,70px)}
+.n{position:relative;height:var(--h);perspective:300px;font-size:clamp(20px,6vw,37px);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .m{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--bloco);color:var(--num);backface-visibility:hidden}
 .m span{position:absolute;left:0;right:0;height:var(--h);line-height:var(--h)}
 .c{top:0;border-radius:8px 8px 0 0;transform-origin:50% 100%}.c span{top:0}
@@ -22,9 +22,9 @@ body{background:var(--fundo);display:grid;place-items:center;font-family:system-
 .vira .b.v{transform:rotateX(90deg);animation:chega .3s .3s ease-out forwards}
 @keyframes desce{to{transform:rotateX(-90deg)}}
 @keyframes chega{to{transform:rotateX(0)}}
-#go{align-self:flex-start;margin-top:calc(var(--h) - 1.9em);height:1.9em;line-height:1.9em;padding:0 .55em;background:var(--bloco);color:var(--num);border-radius:5px;font-size:clamp(11px,3vw,17px);letter-spacing:.08em;white-space:nowrap}
+#go{align-self:flex-start;margin-top:calc(var(--h) - 1.9em);height:1.9em;line-height:1.9em;padding:0 .55em;background:var(--bloco);color:var(--num);border-radius:5px;font-size:clamp(9.5px,2.6vw,15px);letter-spacing:.08em;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.vira .v{visibility:hidden;animation:none!important}}
-.l{color:var(--texto);font-size:clamp(11px,3vw,14px);margin-top:8px}
+.l{color:var(--texto);font-size:clamp(9.5px,2.6vw,14px);margin-top:8px}
 #fim{color:var(--texto);font-size:24px;text-align:center}
 </style></head><body>
 <div id="t" role="timer" aria-label="Contagem regressiva para o casamento"></div>
@@ -33,7 +33,7 @@ body{background:var(--fundo);display:grid;place-items:center;font-family:system-
 const DATA = "2028-10-14T16:00:00-03:00";
 
 const alvo = new Date(DATA).getTime(), H3 = 3 * 3600e3;
-const nomes = [["Month","Months"],["Day","Days"],["Hour","Hours"],["Minute","Minutes"],["Second","Seconds"]];
+const nomes = [["Month","Months"],["Week","Weeks"],["Day","Days"],["Hour","Hours"],["Minute","Minutes"],["Second","Seconds"]];
 const t = document.getElementById("t");
 function somaMeses(ms, m){
   const d = new Date(ms), dia = d.getUTCDate();
@@ -46,7 +46,8 @@ function partes(agora){
   let m = (db.getUTCFullYear() - da.getUTCFullYear()) * 12 + db.getUTCMonth() - da.getUTCMonth();
   if (somaMeses(a, m) > b) m--;
   const s = Math.floor((b - somaMeses(a, m)) / 1000);
-  return [m, Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+  const d = Math.floor(s / 86400);
+  return [m, Math.floor(d / 7), d % 7, Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
 }
 t.innerHTML = nomes.map(() => '<div class="u"><div class="n"><div class="m c"><span></span></div><div class="m b"><span></span></div><div class="m c v"><span></span></div><div class="m b v"><span></span></div></div><div class="l"></div></div>').join("") + '<div id="go">to go</div>';
 const ns = t.querySelectorAll(".n"), ls = t.querySelectorAll(".l");
