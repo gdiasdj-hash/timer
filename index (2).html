@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contagem do casamento</title>
+<style>
+:root{--fundo:#fff;--bloco:#191919;--num:#fff;--texto:#6b6a67}
+@media(prefers-color-scheme:dark){:root{--fundo:#191919;--bloco:#f1efe9;--num:#191919;--texto:#b5b3ad}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--fundo);display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px}
+#t{--h:clamp(40px,12vw,66px);display:flex;gap:clamp(5px,1.6vw,12px);justify-content:center}
+.u{text-align:center;width:clamp(44px,13.5vw,84px)}
+.n{position:relative;height:var(--h);perspective:300px;font-size:clamp(23px,7vw,44px);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.m{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--bloco);color:var(--num);backface-visibility:hidden}
+.m span{position:absolute;left:0;right:0;height:var(--h);line-height:var(--h)}
+.c{top:0;border-radius:8px 8px 0 0;transform-origin:50% 100%}.c span{top:0}
+.b{bottom:0;border-radius:0 0 8px 8px;transform-origin:50% 0}.b span{bottom:0}
+.v{z-index:2;visibility:hidden}
+.n{border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.28)}
+.n:after{content:"";position:absolute;z-index:3;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
+.c{background-image:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.02))}
+.vira .v{visibility:visible}
+.vira .c.v{animation:desce .3s ease-in forwards}
+.vira .b.v{transform:rotateX(90deg);animation:chega .3s .3s ease-out forwards}
+@keyframes desce{to{transform:rotateX(-90deg)}}
+@keyframes chega{to{transform:rotateX(0)}}
+#go{align-self:flex-start;margin-top:calc(var(--h) - 1.9em);height:1.9em;line-height:1.9em;padding:0 .55em;background:var(--bloco);color:var(--num);border-radius:5px;font-size:clamp(11px,3vw,17px);letter-spacing:.08em;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.vira .v{visibility:hidden;animation:none!important}}
+.l{color:var(--texto);font-size:clamp(11px,3vw,14px);margin-top:8px}
+#fim{color:var(--texto);font-size:24px;text-align:center}
+</style></head><body>
+<div id="t" role="timer" aria-label="Contagem regressiva para o casamento"></div>
+<script>
+// Mude aqui: ano-mês-dia T hora:minuto (horário de Brasília)
+const DATA = "2028-10-14T16:00:00-03:00";
+
+const alvo = new Date(DATA).getTime(), H3 = 3 * 3600e3;
+const nomes = [["Month","Months"],["Day","Days"],["Hour","Hours"],["Minute","Minutes"],["Second","Seconds"]];
+const t = document.getElementById("t");
+function somaMeses(ms, m){
+  const d = new Date(ms), dia = d.getUTCDate();
+  d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + m);
+  const ultimo = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(dia, ultimo)); return d.getTime();
+}
+function partes(agora){
+  const a = agora - H3, b = alvo - H3, da = new Date(a), db = new Date(b);
+  let m = (db.getUTCFullYear() - da.getUTCFullYear()) * 12 + db.getUTCMonth() - da.getUTCMonth();
+  if (somaMeses(a, m) > b) m--;
+  const s = Math.floor((b - somaMeses(a, m)) / 1000);
+  return [m, Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+}
+t.innerHTML = nomes.map(() => '<div class="u"><div class="n"><div class="m c"><span></span></div><div class="m b"><span></span></div><div class="m c v"><span></span></div><div class="m b v"><span></span></div></div><div class="l"></div></div>').join("") + '<div id="go">to go</div>';
+const ns = t.querySelectorAll(".n"), ls = t.querySelectorAll(".l");
+function mostra(n, novo){
+  const velho = n.dataset.v; if (velho === novo) return;
+  const [cima, baixo, abaCima, abaBaixo] = n.querySelectorAll("span");
+  n.dataset.v = novo; clearTimeout(n.fim);
+  cima.textContent = abaBaixo.textContent = novo;
+  if (velho === undefined){ baixo.textContent = novo; return; }
+  baixo.textContent = abaCima.textContent = velho;
+  n.classList.remove("vira"); void n.offsetWidth; n.classList.add("vira");
+  n.fim = setTimeout(() => { baixo.textContent = novo; n.classList.remove("vira"); }, 640);
+}
+function tique(){
+  const agora = Date.now();
+  if (agora >= alvo){ t.outerHTML = '<p id="fim">Chegou o grande dia! 💛</p>'; clearInterval(rel); return; }
+  partes(agora).forEach((v, i) => { mostra(ns[i], String(v).padStart(2, "0")); ls[i].textContent = nomes[i][v === 1 ? 0 : 1]; });
+}
+const rel = setInterval(tique, 1000); tique();
+</script></body></html>
